@@ -115,7 +115,7 @@ __global__ void g_dilate_compressed(uint64_t* cmprs_out, int area64, int w64, in
 		uint64_t orig = cmprs_in[i];
 		if (x0 == w64-1 && w < 64*w64) {
 			int dw = w - 64*x0;
-			orig &= ((1<<dw) - 1);
+			orig &= ((uint64_t(1)<<dw) - 1);
 		}
 		if (orig == 0) continue;
 		if (~orig == 0 && (x0==0 || (cmprs_in[i-1]>>63) & 1) && (x0==w64-1 || (cmprs_in[i+1]>>0) & 1)
@@ -163,7 +163,7 @@ __global__ void g_erode_compressed(uint64_t* cmprs_out, int area64, int w64, int
 		uint64_t orig = cmprs_in[i];
 		if (x0 == w64-1 && w < 64*w64) {
 			int dw = w - 64*x0;
-			orig |= ~((1<<dw) - 1);
+			orig |= ~((uint64_t(1)<<dw) - 1);
 		}
 		if (~orig == 0) continue;
 		if (orig == 0 && (x0==0 || !(cmprs_in[i-1]>>63) & 1) && (x0==w64-1 || !(cmprs_in[i+1]>>0) & 1)
@@ -181,8 +181,8 @@ __global__ void g_erode_compressed(uint64_t* cmprs_out, int area64, int w64, int
 					int xd = 64 - d;
 					// confusingly <</>> means shift pixels to right/left
 					auto old = ctr;
-					ctr &= lft >> xd & old << d; lft &= lft >> d & old << xd;
-					ctr &= old >> d & rgt << xd; rgt &= old >> xd & rgt << d;
+					ctr &= lft >> xd | old << d; lft &= lft >> d | old << xd;
+					ctr &= old >> d | rgt << xd; rgt &= old >> xd | rgt << d;
 				}
 			} else {
 				int lftpos = k - (__ffsll(~orig) - 1);
