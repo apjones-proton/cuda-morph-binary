@@ -115,7 +115,7 @@ __global__ void g_dilate_compressed(uint64_t* cmprs_out, int area64, int w64, in
 		uint64_t orig = cmprs_in[i];
 		if (x0 == w64-1 && w < 64*w64) {
 			int dw = w - 64*x0;
-			orig &= ((uint64_t(1)<<dw) - 1);
+			orig &= ((1ULL<<dw) - 1ULL);
 		}
 		if (orig == 0) continue;
 		if (~orig == 0 && (x0==0 || (cmprs_in[i-1]>>63) & 1) && (x0==w64-1 || (cmprs_in[i+1]>>0) & 1)
@@ -139,9 +139,9 @@ __global__ void g_dilate_compressed(uint64_t* cmprs_out, int area64, int w64, in
 			} else {
 				int lftpos = k - (__ffsll(orig) - 1);
 				int rgtpos = k - __clzll(orig);
-				lft = __brevll((uint64_t(1) << (lftpos % 64)) - 1);
+				lft = __brevll((1ULL << (lftpos % 64)) - 1ULL);
 				ctr = ~0;
-				rgt = ((uint64_t(1) << (rgtpos % 64)) - 1);
+				rgt = ((1ULL << (rgtpos % 64)) - 1ULL);
 				dxlft = lftpos / 64;
 				dxrgt = rgtpos / 64;
 			}
@@ -163,7 +163,7 @@ __global__ void g_erode_compressed(uint64_t* cmprs_out, int area64, int w64, int
 		uint64_t orig = cmprs_in[i];
 		if (x0 == w64-1 && w < 64*w64) {
 			int dw = w - 64*x0;
-			orig |= ~((uint64_t(1)<<dw) - 1);
+			orig |= ~((1ULL<<dw) - 1ULL);
 		}
 		if (~orig == 0) continue;
 		if (orig == 0 && (x0==0 || !(cmprs_in[i-1]>>63) & 1) && (x0==w64-1 || !(cmprs_in[i+1]>>0) & 1)
@@ -187,9 +187,9 @@ __global__ void g_erode_compressed(uint64_t* cmprs_out, int area64, int w64, int
 			} else {
 				int lftpos = k - (__ffsll(~orig) - 1);
 				int rgtpos = k - __clzll(~orig);
-				lft = ~__brevll((uint64_t(1) << (lftpos % 64)) - 1);
+				lft = ~__brevll((1ULL << (lftpos % 64)) - 1ULL);
 				ctr = 0;
-				rgt = ~((uint64_t(1) << (rgtpos % 64)) - 1);
+				rgt = ~((1ULL << (rgtpos % 64)) - 1ULL);
 				dxlft = lftpos / 64;
 				dxrgt = rgtpos / 64;
 			}
